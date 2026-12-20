@@ -92,7 +92,7 @@ page(step(1, "Test the threads", row(txt(
         '<p>Print plate 1 first. It contains every type of printed thread.</p>'
         + ol("Run a nut down a terminal bolt by hand.", "Screw the nozzle into the earphone cup.",
              "If they bind at first, work them back and forth a few times.")
-        + '<p>Still too tight? Raise <code>THREAD_CLR</code> from 0.2 to 0.3 in <code>crystal_radio.scad</code> and run '
+        + '<p>Still too tight? Raise <code>THREAD_CLR</code> from 0.35 to 0.45 in <code>crystal_radio.scad</code> and run '
           '<code>print/build.sh</code> again <b>before</b> printing the case.</p>'), fig("fit", 92, crop=(.18,.12,.9,.95))))
      + '<h3>How everything fits together</h3>'
      + row(fig("explode", 128, [("Thumbscrews (4)", (92,52,245), (84, 6)), ("Terminal nuts (5)", (-72,-22,236), (12, 14)),

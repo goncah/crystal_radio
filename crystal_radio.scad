@@ -112,7 +112,7 @@ ENG = 0.6;                      // engraving depth (3 layers)
 
 /* [Printed threads] */
 M = 8;  PITCH = 2;
-THREAD_CLR = 0.2;               // radial clearance, internal threads only
+THREAD_CLR = 0.35;              // radial clearance, internal threads only
 
 /* [Coil] */
 WIRE = 0.235;                   // 0.2 mm wire with enamel, as wound

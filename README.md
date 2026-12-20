@@ -251,7 +251,7 @@ They are all near the top of [`crystal_radio.scad`](crystal_radio.scad).
 | Parameter | Default | Change it to |
 |---|---|---|
 | `TITLE` | `"CRYSTAL RADIO"` | Put your own name on the front and back |
-| `THREAD_CLR` | `0.2` | Loosen (0.3) or tighten (0.15) all printed threads |
+| `THREAD_CLR` | `0.35` | Loosen (0.45) or tighten (0.25) all printed threads |
 | `D` | `75` | Make the case deeper, for example `90` for more room inside |
 | `L2_TURNS` | `52` | Match the coil you actually wind; rendering fails if it does not fit the former |
 | `WIRE` | `0.235` | Wire diameter including enamel, as wound |

@@ -15,6 +15,10 @@ Notable changes to this project are listed here. The format follows [Keep a Chan
 - Collision checks built into the model.
 - README, licences, and community files for contributors.
 
+### Changed
+
+- Printed threads are looser: `THREAD_CLR` goes from 0.2 to 0.35 mm, because screws took too much force to turn.
+
 ### Known limitations
 
 - The tuning range is calculated. Reception has not been measured yet.
