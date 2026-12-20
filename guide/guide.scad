@@ -196,3 +196,71 @@ if (SCENE == "eardisc") { color("#e3bd55") cylinder(d = 27, h = 0.4); color("whi
     wire([[4, 0, 1], [4, 0, 9], [8, -5, 9], [14, -20, 4]], "#c22", 0.9); wire([[-10.8, 0, 1], [-10.8, 0, 9], [0, -8, 9], [12, -21, 4]], "#222", 0.9); }
 if (SCENE == "close") { ctub(); translate([0, 0, 35]) { cpanel(); pads(); posts(0); } translate([0, 0, 75]) screws();
     translate([COIL_X, 0, COIL_Z]) coil(); }
+
+// ------------------------------------------------------------ coil winder
+// Same values as the coil winder section of crystal_radio.scad
+WD_AX = 60; WD_FX = 81.5; COIL_H = 48.12; WD_MID = 98.26; WD_RUN = 55; WD_SLOT_Z = 24.77;
+WD_SP = [98.26, 114]; WD_CRANK = 40;
+GREY = "#7b6a5c"; TABLE = "#c9b79a"; SPOOL = "#3f6fa8";
+
+function fx(fz) = WD_FX + COIL_H - fz;          // former height to base x
+module wbase() color(GREY) winder_base();
+module warbor(a = 0) color(IVORY) at_arbor(a) winder_arbor();
+module wcrank(a = 0, e = 0) {
+    color(GOLD) translate([-e, 0, 0]) at_crank(a) winder_crank();
+    color(IVORY) translate([-1.6*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 8.2]) part("winder_handle");
+    color(GOLD) translate([-2.2*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 33]) part("post_nut");
+    color(GOLD) translate([-2.2*e, 0, 0]) at_arbor(a) translate([0, 0, -7.7]) part("thumbscrew");
+}
+module wformer(a = 0, l2 = 0, l1 = 0, e = 0) translate([e, 0, 0]) at_former(a) {
+    color(IVORY) coil_former();
+    if (l2 > 0) { lead_in(); turns(L2_Z, l2); }
+    if (l1 > 0) turns(L1_Z, l1);
+}
+module wnut(a = 0, e = 0) color(GOLD) translate([e, 0, 0]) at_arbor(a) translate([0, 0, 91.5 + COIL_H]) part("post_nut");
+module spool(z = 18) translate([WD_SP[0], WD_SP[1], z]) {     // an example spool
+    color(SPOOL) difference() {
+        union() { cylinder(r = 45, h = 3); cylinder(r = 15, h = 66); translate([0, 0, 63]) cylinder(r = 45, h = 3); }
+        translate([0, 0, -1]) cylinder(d = 16, h = 70);
+    }
+    color(CU) translate([0, 0, 3]) difference() { cylinder(r = 36, h = 60); translate([0, 0, -1]) cylinder(r = 15, h = 62); }
+}
+module wcone(z = 99) color(IVORY) translate([WD_SP[0], WD_SP[1], z]) mirror([0, 0, 1]) part("winder_cone");
+module wwire(x) color(CU) {                     // spool, slot, bottom of the former at x
+    line([WD_SP[0] - 36, WD_SP[1] - 2, 50], [WD_MID, WD_RUN, WD_SLOT_Z + 0.4], 0.5);
+    line([WD_MID, WD_RUN, WD_SLOT_Z + 0.4], [x, 0, WD_SLOT_Z + 0.1], 0.5);
+}
+module table() color(TABLE) translate([-0.5, -70, -18]) cube([260, 270, 18]);
+module arc_arrow(r, a0, a1, d = 2.2) {          // in the xy plane, from a0 to a1
+    n = 24;
+    for (i = [0:n-1]) let (p = a0 + (a1 - a0)*i/n, q = a0 + (a1 - a0)*(i+1)/n)
+        line([r*cos(p), r*sin(p), 0], [r*cos(q), r*sin(q), 0], d);
+    s = sign(a1 - a0);
+    translate([r*cos(a1), r*sin(a1), 0]) rotate(a1 + s*90) rotate([0, 90, 0])
+        cylinder(d1 = 4*d, d2 = 0, h = 4*d, $fn = 16);
+}
+module jig(a = 0, l2 = 0, l1 = 0) { wbase(); warbor(a); wcrank(a); wformer(a, l2, l1); wnut(a); }
+
+if (SCENE == "p_wbase") wbase();
+if (SCENE == "p_warbor") color(IVORY) part("winder_arbor");
+if (SCENE == "p_wcrank") color(GOLD) part("winder_crank");
+if (SCENE == "p_whandle") color(IVORY) part("winder_handle");
+if (SCENE == "p_wcone") color(IVORY) part("winder_cone");
+if (SCENE == "w_all") { jig(0, 30); spool(); wcone(); wwire(fx(L2_Z + 30*WIRE)); }
+if (SCENE == "w_table") { table(); wbase();
+    color("#999") for (p = [[25, 19], [25, -19]]) translate([p[0], p[1], 3]) {
+        cylinder(d = 8, h = 1.5); cylinder(d = 3.5, h = 1.5 + 0.01); } }
+if (SCENE == "w_crank") { wbase(); color(IVORY) translate([70, 0, 0]) at_arbor() winder_arbor(); wcrank(0, 22);
+    axis([-90, 0, WD_AX], [250, 0, WD_AX]); }
+if (SCENE == "w_former") { wbase(); warbor(175); wcrank(175); wformer(175, 0, 0, 70); wnut(175, 130);
+    axis([WD_FX, 0, WD_AX], [WD_FX + 200, 0, WD_AX]); }
+if (SCENE == "w_notch") { warbor(175); wformer(175, 0, 0, 28); }
+if (SCENE == "w_spool") { wbase(); warbor(); spool(78); wcone(185);
+    axis([WD_SP[0], WD_SP[1], 130], [WD_SP[0], WD_SP[1], 240]); }
+if (SCENE == "w_thread") { jig(0, 1); spool(); wcone(); wwire(fx(L2_Z + WIRE)); }
+if (SCENE == "w_wind") { jig(0, 30); spool(); wcone(); wwire(fx(L2_Z + 30*WIRE));
+    color("#b3261e") translate([-36, 0, WD_AX]) rotate([0, 90, 0]) arc_arrow(52, 200, 70, 2.4); }
+if (SCENE == "w_tap") { jig(-30, 30); wwire(fx(L2_Z + 30*WIRE));
+    color("#7a2f10") at_former(-30) line([-35.7, 0, L2_Z + 30*WIRE], [-31, 0, L2_Z + 30*WIRE], 1.3); }
+if (SCENE == "w_done") { wbase(); warbor(); wcrank(); wformer(0, 52, 12, 70); wnut(0, 130);
+    axis([WD_FX, 0, WD_AX], [WD_FX + 200, 0, WD_AX]); }

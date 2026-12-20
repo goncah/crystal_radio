@@ -61,7 +61,8 @@
 // ---------------------------------------------------------------------
 //  ASSEMBLY
 // ---------------------------------------------------------------------
-//  1 Coil: pass the wire in and out of the holes at the flange end, run it
+//  1 Coil (optional jig: PART="winder", see the coil winder section):
+//    pass the wire in and out of the holes at the flange end, run it
 //    up to 18 mm above the flange and wind 52 tight turns (L2), ending
 //    2 mm below the next holes. At turns 20, 30 and 40 counted from the flange end
 //    push a twisted loop through the long slot: these are the taps.
@@ -446,6 +447,180 @@ module insulator() difference() {
     }
 }
 
+// ---------------------------------------------------------- coil winder
+// A hand winding jig, printed in PLA like the radio.  The arbor runs in
+// two bearings on the base and is turned by a crank: one turn of the
+// crank is one turn of wire.  The former slides onto the arbor open end
+// first, centred by a spigot, and a terminal nut clamps it through the
+// hub.  The wire spool sits on a cone on a vertical post, so a spool with
+// any bore from WD_POST to about 44 mm fits; a loose cone on top centres
+// it and its weight gives a little drag.  The wire runs through a slot
+// at the height of the bottom of the former.  Seen from the crank end the
+// spool is on the left, and the crank turns anticlockwise: the right hand
+// cranks while the left hand guides the wire.
+// In the base frame x runs along the arbor, z = 0 is the table.
+/* [Coil winder] */
+WD_T = 3;                       // base plate
+WD_AX = 60;                     // arbor axis above the table
+WD_J = 18;  WD_HEX = 14;        // journal diameter, crank hex across flats
+WD_PED = [0, 40];  WD_PED_T = 10;   // bearing pedestals, x of outer faces
+WD_CRANK = 40;                  // crank radius
+WD_POST = 12;                   // spool post diameter
+WD_SPOOL_R = 52;                // largest spool flange radius with room
+WD_RUN = 55;                    // guide slot, distance to the left of the axis
+
+// derived, in arbor coordinates (z along the axis, z = 0 at the crank end)
+WD_HEX_L = 9;                                   // hex for the crank
+WD_X0 = WD_PED[0] - WD_HEX_L - 1;               // arbor z = 0 in base x
+WD_CONE_Z = WD_PED[1] + WD_PED_T - WD_X0 + 0.5; // 0.5 mm end play
+WD_DISC = COIL_D + 6;
+WD_SHOULDER = WD_CONE_Z + (WD_DISC - WD_J)/2 + 2;   // former's open end
+WD_FORMER_X = WD_X0 + WD_SHOULDER;              // open end of the former
+WD_MID_X = WD_FORMER_X + COIL_H - (L2_START + L1_START + L1_TURNS*WIRE)/2;
+WD_SPOOL = [WD_MID_X, WD_RUN + 7 + WD_SPOOL_R];
+WD_SLOT_Z = WD_AX - COIL_D/2 - WIRE;            // bottom of the former
+
+module teardrop(d) {            // horizontal hole that prints without support
+    circle(d = d);
+    rotate(45) square(d/2);
+}
+module winder_base() {
+    s = WD_SPOOL;
+    difference() {
+        union() {
+            linear_extrude(WD_T) difference() {
+                union() {
+                    translate([WD_PED[0] - 1, -27]) rrect2(WD_PED[1] + WD_PED_T + 15, 54, 6);
+                    translate([s[0] - WD_SPOOL_R - 4, 12])
+                        rrect2(2*WD_SPOOL_R + 8, s[1] + WD_SPOOL_R + 4 - 12, 6);
+                    translate([WD_PED[1], 10]) square([s[0] - WD_PED[1], 30]);
+                }
+                for (p = [[25, 19], [25, -19],
+                          [s[0] - WD_SPOOL_R + 4, s[1] + WD_SPOOL_R - 4],
+                          [s[0] + WD_SPOOL_R - 4, s[1] + WD_SPOOL_R - 4]])
+                    translate(p) circle(d = 4.5);       // screw or clamp it down
+            }
+            for (x = WD_PED) translate([x, 0, 0]) rotate([90, 0, 90])
+                linear_extrude(WD_PED_T) hull() {
+                    translate([-22, 0]) square([44, WD_T]);
+                    translate([0, WD_AX]) circle(17);
+                }
+            translate([WD_PED[0], -3, 0]) cube([WD_PED[1] - WD_PED[0], 6, 30]);
+            // spool post with its bottom cone
+            translate([s[0], s[1], WD_T - 0.01]) {
+                cylinder(d1 = 46, d2 = WD_POST, h = (46 - WD_POST)/2);
+                cylinder(d = WD_POST, h = 125);
+                translate([0, 0, 125]) cylinder(d1 = WD_POST, d2 = WD_POST - 3, h = 1.5);
+            }
+            // wire guide
+            translate([WD_MID_X, WD_RUN, 0]) hull() {
+                translate([-8, -10, 0]) cube([16, 20, WD_T]);
+                translate([-3, -7, 0]) cube([6, 14, WD_SLOT_Z + 10]);
+            }
+        }
+        for (x = WD_PED) translate([x - 1, 0, WD_AX]) rotate([90, 0, 90])
+            linear_extrude(WD_PED_T + 2) teardrop(WD_J + 0.6);
+        translate([WD_MID_X, WD_RUN, WD_SLOT_Z]) {     // the slot, flared at the top
+            rotate([90, 0, 0]) cylinder(d = 1.2, h = 30, center = true, $fn = 16);
+            translate([-0.6, -15, 0]) cube([1.2, 30, 20]);
+            translate([0, 0, 10]) rotate([90, 0, 0]) linear_extrude(30, center = true)
+                polygon([[-0.6, -4], [0.6, -4], [4, 0.6], [-4, 0.6]]);
+        }
+        translate([0, 0, WD_T - ENG + 0.01]) linear_extrude(ENG + 0.01) {
+            translate([s[0] + 26, 26]) rotate(-90) label("WIRE", 5);
+        }
+    }
+    module rrect2(w, h, r) translate([w/2, h/2]) rrect(w, h, r);
+}
+module winder_arbor() {         // stands on its crank end
+    r_in = COIL_D/2 - COIL_WALL;
+    difference() {
+        union() {
+            hexagon(WD_HEX, WD_HEX_L);
+            translate([0, 0, WD_HEX_L - 1]) cylinder(d1 = WD_HEX/cos(30), d2 = WD_J, h = 1);
+            translate([0, 0, WD_HEX_L]) cylinder(d = WD_J, h = WD_CONE_Z - WD_HEX_L + 0.01);
+            translate([0, 0, WD_CONE_Z]) cylinder(d1 = WD_J, d2 = WD_DISC, h = (WD_DISC - WD_J)/2);
+            translate([0, 0, WD_SHOULDER - 2.01]) cylinder(d = WD_DISC, h = 2.01);
+            // spigot into the open end of the former, notched for the
+            // wire that runs inside between the anchor holes of L1
+            translate([0, 0, WD_SHOULDER - 0.01]) difference() {
+                cylinder(r = r_in - 0.2, h = 1.6);
+                translate([0, 0, -1]) cylinder(r = r_in - 4, h = 4);
+                translate([0, 0, -1]) rotate(-15) rotate_extrude(angle = 40) square([r_in + 1, 4]);
+                translate([0, 0, 1.2]) cylinder(r1 = r_in - 0.6, r2 = r_in + 1, h = 1);
+            }
+            // tie rod through the hub of the former
+            translate([0, 0, WD_SHOULDER - 0.01]) {
+                cylinder(d1 = 18, d2 = M - 0.4, h = 5);
+                cylinder(d = M - 0.4, h = COIL_H - 5);
+                translate([0, 0, COIL_H - 6]) bolt_thread(M, 15);
+            }
+        }
+        translate([0, 0, 14]) mirror([0, 0, 1]) nut_thread(M, 14);  // crank screw
+        // index mark at the anchor holes, on the edge of the disc
+        translate([0, 0, WD_SHOULDER - 1.5]) rotate(5)
+            translate([WD_DISC/2 - 1, -0.8, 0]) cube([3, 1.6, 2]);
+    }
+}
+module winder_crank() {         // pedestal side down
+    difference() {
+        union() {
+            linear_extrude(8) hull() { circle(16); translate([WD_CRANK, 0]) circle(10); }
+            cylinder(r = 16, h = WD_HEX_L + 3);
+            translate([WD_CRANK, 0, 7.99]) {
+                cylinder(d1 = 16, d2 = 9.6, h = 3.2);
+                cylinder(d = 9.6, h = 25);
+                translate([0, 0, 24.99]) bolt_thread(M, 10);
+            }
+        }
+        translate([0, 0, -1]) hexagon(WD_HEX + 0.4, WD_HEX_L + 1.3);
+        translate([0, 0, -1]) cylinder(d = M + 0.8, h = 20);
+    }
+}
+module winder_handle() difference() {           // turns on the crank pin
+    linear_extrude(24) grip2d(9, 16);
+    translate([0, 0, -1]) cylinder(d = 10.4, h = 30);
+    translate([0, 0, -0.01]) cylinder(d1 = 17.2, d2 = 10.4, h = 3.4);    // clears the pin fillet
+}
+module winder_cone() difference() {             // wide side down; used upside down
+    union() {
+        cylinder(d1 = 46, d2 = WD_POST + 4, h = (46 - WD_POST - 4)/2);
+    }
+    translate([0, 0, -1]) cylinder(d = WD_POST + 1, h = 40);
+}
+
+// placement for the preview and the checks
+module at_arbor(a = 0) translate([WD_X0, 0, WD_AX]) rotate([0, 90, 0]) rotate(a) children();
+module at_former(a = 0) at_arbor(a) translate([0, 0, WD_SHOULDER + COIL_H]) mirror([0, 0, 1]) children();
+module at_crank(a = 0) at_arbor(a) translate([0, 0, WD_HEX_L + 0.3]) mirror([0, 0, 1]) children();
+module winder(a = 0, e = EXPLODE) {
+    ivory = "#e8dcc0"; gold = "#c99a3b"; grey = "#6d7378";
+    color(grey) winder_base();
+    color(ivory) translate([0, 0, 0]) at_arbor(a) winder_arbor();
+    color(ivory) translate([e, 0, 0]) at_former(a) wound_coil();
+    color(gold) translate([2*e, 0, 0]) at_arbor(a) translate([0, 0, WD_SHOULDER + COIL_H]) post_nut();
+    color(ivory) translate([-e, 0, 0]) at_crank(a) winder_crank();
+    color(gold) translate([-1.5*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 8.2]) winder_handle();
+    color(gold) translate([-2*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 33]) post_nut();
+    color(gold) translate([-2*e, 0, 0]) at_arbor(a) translate([0, 0, -7.7]) thumbscrew();
+    translate([WD_SPOOL[0], WD_SPOOL[1], 0]) {
+        color("#b4622d") translate([0, 0, 18]) difference() {   // a guess at the spool
+            union() { cylinder(r = 45, h = 3); translate([0, 0, 3]) cylinder(r = 38, h = 60);
+                      translate([0, 0, 63]) cylinder(r = 45, h = 3); }
+            translate([0, 0, -1]) cylinder(d = 16, h = 70);
+        }
+        color(ivory) translate([0, 0, 99 + 2*e]) mirror([0, 0, 1]) winder_cone();
+    }
+    color("#b4622d") hull() {                   // the wire's path
+        translate([WD_SPOOL[0], WD_SPOOL[1] - 38, 50]) sphere(0.4);
+        translate([WD_MID_X, WD_RUN, WD_SLOT_Z + 0.3]) sphere(0.4);
+    }
+    color("#b4622d") hull() {
+        translate([WD_MID_X, WD_RUN, WD_SLOT_Z + 0.3]) sphere(0.4);
+        translate([WD_MID_X, 0, WD_SLOT_Z + 0.3]) sphere(0.4);
+    }
+}
+
 // ------------------------------------------------------------- assembly
 module wound_coil() {
     coil_former();
@@ -515,6 +690,23 @@ module check(n) {
         half_ring(180);
         rotate(n == 9 ? 0 : 180) mirror([0, 1]) offset(-0.01) half_ring(0);
     }
+    // 11-13: coil winder, all through a full turn of the crank
+    if (n == 11) intersection() {               // turning parts against the base
+        winder_base();
+        for (a = [0:45:315]) {
+            at_arbor(a) winder_arbor();
+            at_former(a) union() { coil_former(); cylinder(d = COIL_D + 2, h = COIL_H); }
+            at_crank(a) { winder_crank(); translate([WD_CRANK, 0, 8.2]) winder_handle(); }
+        }
+    }
+    if (n == 12) intersection() {               // former on the arbor
+        at_arbor() winder_arbor();
+        at_former() coil_former();
+    }
+    if (n == 13) for (a = [0:45:315]) intersection() {   // crank above the table
+        at_crank(a) { winder_crank(); translate([WD_CRANK, 0, 8.2]) winder_handle(); }
+        translate([-100, -100, -50]) cube([200, 200, 50 + 1]);
+    }
 }
 
 // ----------------------------------------------------------- dispatcher
@@ -535,5 +727,12 @@ else if (PART == "ear_cup")     ear_cup();                          // 1
 else if (PART == "ear_ring")    ear_ring();                         // 1
 else if (PART == "ear_nozzle")  ear_nozzle();                       // 1
 else if (PART == "insulator")   insulator();                        // 2
+// coil winder: also print 1 thumbscrew and 2 post_nut
+else if (PART == "winder")        winder();                         // preview
+else if (PART == "winder_base")   winder_base();                    // 1
+else if (PART == "winder_arbor")  winder_arbor();                   // 1
+else if (PART == "winder_crank")  winder_crank();                   // 1
+else if (PART == "winder_handle") winder_handle();                  // 1
+else if (PART == "winder_cone")   winder_cone();                    // 1
 else if (PART == "check")       check(CHECK);
 else assert(false, str("unknown PART: ", PART));

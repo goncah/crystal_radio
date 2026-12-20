@@ -6,8 +6,11 @@ Notable changes to this project are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- Optional hand-cranked coil winder: it holds the coil former and the wire spool. Five new parts and a fourth plate in the Bambu Studio project.
+- Assembly guide: eight illustrated pages on building and using the coil winder (W1 to W8).
+- `guide/build_guide.py` now also renders the README pictures in `docs/images`, so they stay in step with the model.
 - Parametric OpenSCAD model of the radio: case, coil former, variable capacitor, knob, terminals, screws, earphone and aerial insulators.
-- STL files for all 15 parts and a three-plate Bambu Studio project for the A1.
+- STL files for all 20 parts and a four-plate Bambu Studio project for the A1.
 - Illustrated assembly guide (PDF) and the scripts that build it.
 - Collision checks built into the model.
 - README, licences, and community files for contributors.

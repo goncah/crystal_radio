@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds crystal_radio_assembly_guide.pdf from the model.
+"""Builds crystal_radio_assembly_guide.pdf and the README pictures in docs/images from the model.
 Needs openscad, Pillow and google-chrome.   usage: ./build_guide.py [work dir]
 """
 import pathlib, subprocess, sys, tempfile
@@ -10,8 +10,13 @@ work = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else tmp.name)
 work.mkdir(parents=True, exist_ok=True)
 if "--no-render" not in sys.argv: render(work)
 
-def fig(view, width, labels=(), cap="", crop=(0, 0, 1, 1)):
-    """labels: (text, 3D target or None, label position in % of the picture[, css class])"""
+DOCS = {}                       # README pictures: name -> (width in mm, html, width in pixels)
+def doc(name, width, html, px): DOCS[name] = (width, html, px); return html
+def fig(view, width, labels=(), cap="", crop=(0, 0, 1, 1), doc_as=None, doc_px=800, doc_labels=True):
+    """labels: (text, 3D target or None, label position in % of the picture[, css class])
+    doc_as: also export the picture, as laid out here but without its caption, as
+    docs/images/<doc_as>.png, doc_px wide"""
+    if doc_as: doc(doc_as, width, fig(view, width, labels if doc_labels else (), "", crop), doc_px)
     w, h = V[view][3]
     x0, y0, x1, y1 = crop; cw, ch = x1 - x0, y1 - y0
     lines = spans = ""
@@ -26,6 +31,7 @@ def fig(view, width, labels=(), cap="", crop=(0, 0, 1, 1)):
             f'<svg>{lines}</svg>{spans}</div>' + (f'<figcaption>{cap}</figcaption>' if cap else '') + '</figure>')
 
 pages = []
+def fx(fz): return 81.5 + 48.12 - fz          # coil winder: former height to base x
 def page(html): pages.append(html)
 def step(n, title, body): return f'<section class="step"><h2><b>{n}</b>{title}</h2>{body}</section>'
 def ol(*i): return "<ol>" + "".join(f"<li>{x}</li>" for x in i) + "</ol>"
@@ -37,8 +43,8 @@ def tip(h, k="tip", t="Tip"): return f'<div class="box {k}"><b>{t}</b> {h}</div>
 # ------------------------------------------------------------------ cover
 page('<div class="cover"><p class="kick">Assembly guide</p><h1>Crystal Radio</h1>'
      '<p class="sub">A medium-wave receiver with no battery. It runs on the energy of the radio waves themselves.</p>'
-     + fig("cover", 174, crop=(.13, .08, .87, .92)) +
-     '<div class="toc"><div><b>Prepare</b><br>What you need<br>Printed parts<br>1&ensp;Test the threads</div>'
+     + fig("cover", 174, crop=(.13, .08, .87, .92), doc_as="hero", doc_px=1170) +
+     '<div class="toc"><div><b>Prepare</b><br>What you need<br>Printed parts<br>1&ensp;Test the threads<br>W&ensp;Coil winder <small>(optional)</small></div>'
      '<div><b>Build</b><br>2&ensp;Wind the coil<br>3&ensp;Cover the stator<br>4&ensp;Cover the rotor<br>5&ensp;Fit the capacitor</div>'
      '<div><br>6&ensp;Fit the knob<br>7&ensp;Mount the coil<br>8&ensp;Fit the terminals<br>9&ensp;Wire it up</div>'
      '<div><b>Listen</b><br>10&ensp;Build the earphone<br>11&ensp;Close the case<br>12&ensp;Aerial and ground<br>13&ensp;Tune in</div></div></div>')
@@ -76,8 +82,9 @@ P = [("tub","Case",1,2),("back","Back panel",1,3),("coil","Coil former",1,1),("s
      ("knob","Knob",1,1),("kscrew","Knob screw",1,1),("washer","Spring washer",1,1),("thumb","Thumbscrew",5,1),
      ("bolt","Terminal bolt",5,1),("nut","Terminal nut",5,1),("cup","Earphone cup",1,1),("ring","Spacer ring",1,1),
      ("nozzle","Earphone nozzle",1,1),("ins","Aerial insulator",2,1)]
-page('<h1>Printed parts</h1><p>The Bambu Studio project has three plates. No part needs supports. Pictures are not to the same scale.</p><div class="parts">'
+page('<h1>Printed parts</h1><p>The Bambu Studio project has three plates for the radio and an optional fourth for the coil winder. No part needs supports. Pictures are not to the same scale.</p><div class="parts">'
      + "".join(f'<div><img src="p_{f}.png"><b>{q}&times;</b> {n}<br><small>plate {pl}</small></div>' for f, n, q, pl in P) + '</div>'
+     + '<p>Plate 4 holds a hand-cranked <b>coil winder</b>, shown on the next pages.</p>'
      + tip("The engraved dial and lettering are shown in cream in this guide. To get the same look, rub acrylic paint or wax crayon into the engraving and wipe the surface clean."))
 
 # ------------------------------------------------------------------ 1
@@ -91,11 +98,93 @@ page(step(1, "Test the threads", row(txt(
      + row(fig("explode", 128, [("Thumbscrews (4)", (92,52,245), (84, 6)), ("Terminal nuts (5)", (-72,-22,236), (12, 14)),
         ("Back panel", (-95,40,209), (10, 27)), ("Thumbscrew", (55,0,165), (89, 41)), ("Coil", (90,0,115), (91, 49)),
         ("Rotor", (-82,20,93), (11, 48)), ("Stator", (-85,-16,60), (10, 57)), ("Case", (-100,-40,40), (9, 70)),
-        ("Spring washer", (-42,-15,-35), (14, 84)), ("Knob", (-20,-10,-90), (66, 87)), ("Knob screw", (-36,0,-124), (66, 94))])))
+        ("Spring washer", (-42,-15,-35), (14, 84)), ("Knob", (-20,-10,-90), (66, 87)), ("Knob screw", (-36,0,-124), (66, 94))], doc_as="exploded", doc_px=850)))
+
+
+# ------------------------------------------------------------ coil winder
+WP = [("wbase","Base",1),("warbor","Arbor",1),("wcrank","Crank",1),("whandle","Handle",1),("wcone","Top cone",1),
+      ("thumb","Thumbscrew",1),("nut","Terminal nut",2)]
+page('<h1>Coil winder <small class="opt">optional</small></h1>'
+     '<p>Winding 64 turns of thin wire by hand is slow, and it is easy to lose count. This jig holds the coil former on a crank and the wire spool on a post. '
+     'You turn the crank with your right hand and guide the wire with your left. <b>One turn of the crank is one turn of wire.</b> '
+     'Skip these pages if you wind by hand. Step 2 still tells you <i>what</i> to wind, and these pages show how to do it on the jig.</p>'
+     + row(fig("w_all", 150, [("Spool", (55,114,55), (8, 30)), ("Top cone", (98,128,95), (24, 8)), ("Wire guide", (98.3,55,32), (52, 95)),
+           ("Coil former", (fx(36),-20,92), (56, 6)), ("Arbor", (40,0,69), (80, 18)), ("Bearings", (45,-8,70), (92, 34)),
+           ("Crank", (-5,0,38), (93, 58)), ("Handle", (-18,0,20), (92, 82))], crop=(.02,.05,.98,.97), doc_as="winder", doc_px=1170))
+   + step("W1", "Print the winder parts",
+     '<div class="parts p7">' + "".join(f'<div><img src="p_{f}.png"><b>{q}&times;</b> {n}</div>' for f, n, q in WP) + '</div>'
+     + ol("Print plate 4. The nut and screw are the same as the radio's, so spare ones from plate 1 work too.",
+          "Push the arbor through each bearing of the base by itself. It must turn freely. If it is tight, rub a candle over the journal and twist it in a few times.",
+          "Run a terminal nut down the threaded tip of the arbor and down the crank pin.")))
+
+page(step("W2", "Fix the base to the table",
+     row(txt(ol("Put the base on the edge of a sturdy table, <b>bearings towards you</b>, so that the crank will hang past the edge.",
+                "Fix it with two wood screws through the holes by the bearings, or with a clamp across the strip between them. "
+                "The two holes at the far end take two more screws if the base still moves.",
+                "Sit facing the bearings. The spool post is then on your <b>left</b>.")),
+         fig("w_table", 88, [("Screw or clamp", (25,-19,3), (82, 72)), ("Table edge", (-0.5,-40,0), (64, 92)), ("Spool post", (98.3,114,100), (12, 12)), ("Bearings", (5,0,77), (88, 10))],
+             crop=(.08,.04,.98,.98))))
+   + step("W3", "Fit the arbor and the crank",
+     fig("w_crank", 174, [("Thumbscrew", (-63,0,62), (6, 30)), ("Crank", (-26,-14,45), (42, 64)), ("Handle", (-55,-8,22), (34, 95)), ("Terminal nut", (-85,0,20), (9, 70)),
+         ("Hex", (64,0,66), (38, 10)), ("Bearings", (45,-8,76), (56, 6)), ("Arbor", (110,-8,66), (64, 30)), ("Push in from this side", (205,0,64), (88, 12))], crop=(0,.08,1,.92), doc_as="winder_crank", doc_px=1000)
+     + ol("Push the arbor through both bearings from the <b>far</b> side, hex end first, until its cone touches the far bearing.",
+          "Slide the crank onto the hex, with its pin pointing <b>towards you</b>.",
+          "Screw a thumbscrew through the crank into the end of the arbor. Tighten it firmly: it holds the crank on.",
+          "Slide the handle over the crank pin and screw a terminal nut onto the tip. The handle must spin freely under the nut.",
+          "Turn the crank. The arbor should turn smoothly with a little end play, and nothing should rub.")))
+
+page(step("W4", "Mount the coil former",
+     fig("w_former", 174, [("Disc and spigot", (83,-30,72), (30, 10)), ("Coil former, open end first", (182,-34,60), (66, 6)),
+         ("Flange", (199,-37,40), (80, 92)), ("Terminal nut", (263,0,68), (86, 24)), ("Tie rod", (125,0,63), (46, 92))], crop=(0,.06,1,.94), doc_as="winder_former", doc_px=1000)
+     + row(txt(ol("Find the <b>index mark</b>: a short notch in the rim of the arbor's disc.",
+                "Slide the former onto the arbor, <b>open end first</b>, so that the flange points away from the crank.",
+                "Turn it until the anchor holes line up with the index mark, then press its rim onto the disc. The short spigot centres it.",
+                "Screw a terminal nut onto the tie rod against the hub, and tighten it by hand until the former cannot slip.")),
+           fig("w_notch", 84, [("Index mark", (80.5,0,95), (18, 8)), ("Notch in the spigot", (82.7,0,85), (24, 92)), ("Anchor holes", (112,0,95), (74, 8))],
+               "The gap in the spigot keeps the wire that runs inside, between the holes, from being pinched.", crop=(.12,.04,.98,.96)))))
+
+page(step("W5", "Load the spool",
+     row(fig("w_spool", 70, [("Top cone,<br>point down", (113,114,177), (82, 14)), ("Spool", (143,114,110), (86, 40)), ("Post", (104,114,50), (82, 80)), ("Bottom cone", (113,114,11), (40, 95))],
+             crop=(.04,.0,.96,1), doc_as="winder_spool", doc_px=480),
+         txt(ol("Drop the spool onto the post. The bottom cone centres it in its bore, whatever the size.",
+                "Turn the spool so that the wire leaves it towards the wire guide.",
+                "Put the loose top cone over the post, <b>point down</b>, into the top of the bore.",
+                "Spin the spool by hand. It should turn easily but stop by itself. The weight of the cone gives this drag. "
+                "If the spool runs on after you stop, add a small weight on the cone, such as a nut or a coin.")
+             + tip("The spool's size was not published. Spools with a bore from 13 mm to about 44 mm fit, with a flange up to 104 mm across. "
+                   "For other spools, change <code>WD_POST</code> and <code>WD_SPOOL_R</code> in <code>crystal_radio.scad</code>."))))
+   + step("W6", "Thread the wire",
+     row(fig("w_thread", 90, [("Wire guide slot", (98.3,55,30), (66, 93)), ("Underside of the former", (fx(20.3),0,24.8), (24, 93)), ("From the spool", (80,85,40), (60, 8))],
+             crop=(0,0,1,1)),
+         txt(ol("Pull 30 cm of wire off the spool.",
+                "Drop it into the slot of the wire guide from above. It does not need threading.",
+                "Take it <b>under</b> the former and make the start of the coil (end <b>A</b>) as in step 2: in and out of the pair of holes nearest the flange, with a 20 cm tail.",
+                "Run it to 18 mm above the flange and hold it with a strip of Kapton. You are ready to wind.")))))
+
+page(step("W7", "Wind the coil",
+     row(fig("w_wind", 84, [("Turn anticlockwise", (-36,36.8,96.8), (30, 6)), ("From the spool", (98.3,55,28), (14, 94)), ("Crank", (-10,0,40), (82, 70))],
+             "Seen from where you sit.", crop=(.04,.02,.98,.98), doc_as="winder_wind", doc_px=600),
+         txt(ol("Turn the crank <b>anticlockwise</b>, as seen from where you sit. The underside of the former moves away from the spool and pulls the wire on.",
+                "Count each turn of the crank aloud, or make a tally mark every ten.",
+                "Hold the wire lightly between thumb and finger of your left hand, between the guide and the former. "
+                "Keep it slightly taut and lay each turn right against the last one.",
+                "Wind <b>52 turns</b> away from the flange. At turns <b>20, 30 and 40</b>, stop with the slot of the former on top and make a tap.",
+                "Lock the end of the 52 turns in the next pair of holes (end <b>B</b>). Then wind the 12 turns with the tap at turn 6, exactly as in step 2.")))
+     + row(fig("w_tap", 84, [("Tap loop", (102.6,16.5,88.6), (14, 12)), ("Slot", (114.6,17.5,90.3), (12, 70))],
+               "A tap: twist a 3 cm loop and push it into the slot.", crop=(.06,.02,.94,.98)),
+           txt(tip("Whenever you let go, put a strip of Kapton over the last turn first. Otherwise the wire springs loose.")
+               + tip("The crank only turns one way comfortably. If you go one turn too far, turn back by one and unwind it by hand onto the spool.")
+               + tip("The wire breaks easily. If it does, scrape and twist the two ends together, solder them, and wind on. It makes no difference to the radio.", "warn", "Broken wire."))))
+   + step("W8", "Take the coil off",
+     row(fig("w_done", 92, [("Undo this nut", (263,0,68), (88, 14)), ("Finished coil", (fx(26)+70,-34,60), (54, 92))], crop=(0,.06,1,.94)),
+         txt(ol("Tape the last turn, cut the wire with 20 cm to spare and tape the spool end down.",
+                "Undo the terminal nut and slide the coil off the arbor.",
+                "Continue with step 2, from the scraping of the ends.")))))
 
 # ------------------------------------------------------------------ 2
 page(step(2, "Wind the coil",
-     row(txt(ol("Leave a 20 cm tail. Thread the wire in through one hole of the pair nearest the <b>flange</b> and out through the other, so it locks. The tail stays inside the tube. This is end <b>A</b>.",
+     tip("If you built the coil winder, do this step on it: pages W4 to W8 show how.", "tip", "Winder.")
+     + row(txt(ol("Leave a 20 cm tail. Thread the wire in through one hole of the pair nearest the <b>flange</b> and out through the other, so it locks. The tail stays inside the tube. This is end <b>A</b>.",
                 "Run the wire up the tube at a slant to <b>18 mm above the flange</b> and hold it with a strip of Kapton.", "Wind <b>52 turns</b> away from the flange, tight and side by side, all in the same direction. The last turn ends about 2 mm below the next pair of holes. Pull gently: this wire is thin.",
                 "On the way, make three taps: after turns <b>20, 30 and 40</b>, twist a 3 cm loop in the wire and push it through the long slot into the tube.")),
          fig("coil0", 88, [("Flange", (-19,-33,1), (14, 93)), ("Start here (A)", (14.5,-32.5,5), (74, 93))], crop=(.2,.08,1,.92)))
@@ -106,7 +195,7 @@ page(step(2, "Wind the coil",
                '<li>Scrape the enamel off the last 1 cm of every tail and loop, then tin it. Hold the blade upright and scrape very lightly on all sides: a cut wire breaks.</li></ol>'),
            fig("coil1", 88, [("D", (15.5,-32,45.3), (94, 18), "k"), ("E", (23.7,-27,41.4), (94, 30), "k"), ("C", (15.5,-32,37.6), (94, 42), "k"),
                              ("B", (15.5,-32,35.1), (94, 54), "k"), ("A", (15.5,-32,5), (94, 84), "k"),
-                             ("12 turns", (-20,-29,41), (11, 10)), ("52 turns", (-25,-25,26), (11, 94))], crop=(.13,.1,.9,.92)))
+                             ("12 turns", (-20,-29,41), (11, 10)), ("52 turns", (-25,-25,26), (11, 94))], crop=(.13,.1,.9,.92), doc_as="coil", doc_px=590))
      + row(fig("coil2", 80, [("Turn 20", (20.5,-29.2,24.7), (89, 68)), ("Turn 30", (20.5,-29.2,27.05), (90, 52)), ("Turn 40", (20.5,-29.2,29.4), (89, 36))],
                "The slot side. Turns are counted from the flange.", crop=(.13,.1,.95,.92)),
            txt(tip("The tap at turn 40 is nearest the ground end (B): it loads the coil least and tunes most sharply. The tap at turn 30 is a good first choice.")
@@ -117,7 +206,7 @@ page(step(3, "Cover the stator with foil",
      '<p>The stator is the flat plate with two ears and a square lug. Work on the side with the engraved outline.</p>'
      + row(fig("stator1", 54, cap="1&ensp;The outline marks the foil area.", crop=(.04,.06,.96,.95)),
            fig("stator2", 54, [("Lug", (0,-54,2), (84, 92))], "2&ensp;Copper tape over the half ring and the lug.", crop=(.04,.06,.96,.95)),
-           fig("stator3", 54, [("Leave bare", (0,-56,2), (80, 92))], "3&ensp;Kapton over the copper.", crop=(.04,.06,.96,.95)))
+           fig("stator3", 54, [("Leave bare", (0,-56,2), (80, 92))], "3&ensp;Kapton over the copper.", crop=(.04,.06,.96,.95), doc_as="stator", doc_px=620, doc_labels=False))
      + ol("Lay strips of copper tape side by side over the outlined half ring, overlapping by 2&ndash;3 mm. Carry one strip straight on over the lug.",
           "Trim along the outline. Keep copper away from the centre hole and off the other half of the plate.",
           "Put one tiny, flat dot of solder across each overlap, close to the outer edge, so all strips are connected.",
@@ -125,7 +214,7 @@ page(step(3, "Cover the stator with foil",
           "Cover the copper with strips of Kapton, going 2 mm past its edges. Overlap slightly and leave no bubbles. Keep the last 7 mm of the lug bare for soldering.")))
 # ------------------------------------------------------------------ 4
 page(step(4, "Cover the rotor with foil",
-     row(fig("rotor1", 84, [("Rim notch", (4,49,3), (64, 7)), ("Stop tab", (55,0,3), (88, 84)), ("Shaft", (0,-5,14), (32, 14))], "Shaft side: foil on the outlined half.", crop=(.14,.16,.88,.86)),
+     row(fig("rotor1", 84, [("Rim notch", (4,49,3), (64, 7)), ("Stop tab", (55,0,3), (88, 84)), ("Shaft", (0,-5,14), (32, 14))], "Shaft side: foil on the outlined half.", crop=(.14,.16,.88,.86), doc_as="rotor", doc_px=700, doc_labels=False),
          fig("rotor2", 84, [("Fold from the front", (-6,-42,0), (22, 92)), ("Flexible wire", (40,-24,14), (84, 48))], "Back: the foil folded over, with the wire.", crop=(.14,.16,.88,.86)))
      + ol("Cover the outlined half ring on the <b>shaft side</b> in the same way as the stator. The rotor gets <b>no Kapton</b>.",
           "Let one strip run over the edge at the shallow <b>notch</b> in the rim. Fold it onto the back of the plate, about 15 mm long.",
@@ -166,7 +255,7 @@ def w(c): return f'<i class="sw" style="background:{c}"></i>'
 page(step(9, "Wire it up",
      '<p>Lay the back panel upside down above the case, so that you see its inside. Every wire to a terminal goes through the small hole next to it '
      'and is soldered to the copper pad on the outside. Leave enough slack to open the case again.</p>'
-     + row(fig("wiring", 122, [("ANT 1", (-72,172,14), (8, 13)), ("ANT 2", (-36,172,14), (30, 5)), ("GND", (0,172,14), (45, 5)), ("PHONES left", (36,172,14), (64, 5)), ("PHONES right", (72,172,14), (88, 13)),
+     + doc("wiring", 174, row(fig("wiring", 122, [("ANT 1", (-72,172,14), (8, 13)), ("ANT 2", (-36,172,14), (30, 5)), ("GND", (0,172,14), (45, 5)), ("PHONES left", (36,172,14), (64, 5)), ("PHONES right", (72,172,14), (88, 13)),
             ("Resistor", (54,181,16), (92, 26)), ("Diode", (-38.5,122,18), (9, 34)),
             ("Rotor fold", (-44,-44,9), (12, 95)), ("Stator lug", (-32,-56,6), (52, 92)), ("Coil", (82,-22,62), (93, 88))], crop=(.13,.04,.87,.97)),
         txt('<table class="sm"><tr><th colspan="2">Connect</th></tr>'
@@ -176,7 +265,7 @@ page(step(9, "Wire it up",
             + tr(w("#1f5fd0"), "<b>D</b> &rarr; <b>ANT 1</b>") + tr(w("#12a5c4"), "<b>E</b> &rarr; <b>ANT 2</b>")
             + tr(w("#1f9a3c"), "Tap at <b>turn 30</b> &rarr; <b>diode</b> &rarr; <b>PHONES</b> right") + '</table>'
             + "<p>The <b>resistor</b> goes between the two PHONES terminals: put one leg through each wire hole.</p>"
-              "<p>Press the <b>diode</b> into one of the two small cradles. It works either way round.</p>"))
+              "<p>Press the <b>diode</b> into one of the two small cradles. It works either way round.</p>")), 1180)
      + tip("Let the rotor wire make a loose loop so it can follow the plate. Turn the knob from 0 to 10 and make sure nothing pulls or rubs.")
      + tip("Hold the diode's leg with pliers between its body and the iron while you solder. Germanium diodes dislike heat.", "warn", "Heat.")))
 # ------------------------------------------------------------- circuit
@@ -200,6 +289,7 @@ svg = ('<svg class="cir" viewBox="0 0 640 300">'
   '<text x="222" y="74">A</text><text x="222" y="240">B</text><text x="322" y="118">Variable</text><text x="322" y="134">capacitor</text>'
   '<text x="412" y="60" text-anchor="middle">Diode</text><text x="452" y="145" text-anchor="end">100 k&Omega;</text><text x="536" y="145" text-anchor="end">Phone</text>'
   '<text x="150" y="275" text-anchor="middle">12 turns</text><text x="222" y="275" text-anchor="middle">52 turns</text></g></svg>')
+doc("circuit", 174, svg, 1180)
 page('<h1>Circuit and checks</h1><p>The same connections as in step 9, drawn as a circuit. The letters match the coil ends.</p>' + svg
      + '<h3>Check before you close the case</h3><table><tr><th>Measure between</th><th>Expected</th><th>If not</th></tr>'
      + tr("Rotor wire and GND", "About 6.5 &Omega;", "Enamel not scraped off at A or B")
@@ -210,7 +300,7 @@ page('<h1>Circuit and checks</h1><p>The same connections as in step 9, drawn as 
      + '</table>' + tip("Touch the two probes together first. Whatever the meter shows then is its own lead resistance; subtract it from these low readings."))
 # ------------------------------------------------------------------ 10
 page(step(10, "Build the earphone",
-     row(fig("ear", 78, [("Nozzle", (10,0,52), (86, 17)), ("Spacer ring", (13,0,32.5), (86, 33)), ("Piezo disc,<br>white side down", (12,0,22.7), (80, 45)), ("Cup", (18,0,8), (90, 62)), ("Twisted lead", (1,0,-18), (74, 90))], crop=(.15,.07,.95,.98)),
+     row(fig("ear", 78, [("Nozzle", (10,0,52), (86, 17)), ("Spacer ring", (13,0,32.5), (86, 33)), ("Piezo disc,<br>white side down", (12,0,22.7), (80, 45)), ("Cup", (18,0,8), (90, 62)), ("Twisted lead", (1,0,-18), (74, 90))], crop=(.15,.07,.95,.98), doc_as="earphone", doc_px=480, doc_labels=False),
          txt(ol("Twist 1.5 m of red and 1.5 m of black flexible wire together. Pass this lead through the hole in the <b>back of the cup</b> and tie a knot inside so it cannot pull out.",
                 "Solder the black wire to the <b>brass rim</b> and the red one to the <b>white ceramic</b>, both on the white side. Touch the ceramic for no more than a second.",
                 "Lay the disc on the ledge in the cup, white side and wires <b>down</b>.",
@@ -283,6 +373,8 @@ a{color:#8a5a12}.shop{font-size:8.9pt}.shop td:nth-child(1),.shop td:nth-child(3
 code{font:9pt 'Liberation Mono',monospace;background:#f1ece6;padding:0 1mm;border-radius:1mm}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:5mm}.parts div{background:#f8f8f8;border-radius:2mm;padding:1mm 3mm 2mm;text-align:center;font-size:9.6pt;line-height:1.3}
 .parts img{width:100%;height:28mm;object-fit:cover;display:block}.parts small{color:#8a7a70}
+.parts.p7{grid-template-columns:repeat(7,1fr);gap:2mm}.p7 div{padding:1mm 1mm 1.5mm;font-size:8.4pt}.p7 img{height:17mm}
+h1 .opt{font-size:11pt;color:#a8741a;font-weight:600;vertical-align:middle;margin-left:2mm}.toc small{color:#8a7a70}
 .cir{width:100%;display:block;margin:2mm 0 4mm}.cir .l{fill:none;stroke:#2b2320;stroke-width:2.2}.cir .f{fill:#2b2320}.cir .d{fill:#2b2320}.cir .o{fill:#fff;stroke:#2b2320;stroke-width:2.2}
 .cir .t{font:600 12.5px 'Open Sans',sans-serif;fill:#2b2320}
 .cover{text-align:center;padding-top:14mm}.cover h1{font-size:42pt;margin:0 0 4mm}.kick{font-size:13pt;color:#a8741a;font-weight:600;margin:0 0 2mm}.sub{font-size:13pt;max-width:130mm;margin:0 auto 9mm}
@@ -301,3 +393,26 @@ title = dom[dom.find("<title>"):dom.find("</title>")]
 if "OVERFLOW" in title: print("WARNING", title)
 subprocess.run(chrome + ["--no-pdf-header-footer", f"--print-to-pdf={out}", html.as_uri()], capture_output=True, check=True)
 print("wrote", out)
+
+# README pictures: the same figures, without captions, screenshot one below the other
+import json
+from PIL import Image
+SCALE = 3
+dh = work/"docs.html"
+dh.write_text(f'<!doctype html><html><meta charset="utf-8"><style>{CSS} body{{margin:0;background:#fff}} .doc{{padding:0;margin:0 0 10px}}'
+    ' .doc .row{margin:0} .doc .cir{margin:0}</style>'
+    + "".join(f'<div class="doc" id="{n}" style="width:{w}mm">{h}</div>' for n, (w, h, _) in DOCS.items())
+    + '<script>onload=()=>{document.title=JSON.stringify(Object.fromEntries([...document.querySelectorAll(".doc")].map('
+      'd=>{const r=d.firstElementChild.getBoundingClientRect();return [d.id,[r.left,r.top,r.right,r.bottom]]})))}</script></html>')
+dom = subprocess.run(chrome + ["--dump-dom", dh.as_uri()], capture_output=True, text=True).stdout
+rects = json.loads(dom[dom.find("<title>") + 7:dom.find("</title>")].replace("&quot;", '"'))
+H = int(max(r[3] for r in rects.values())) + 20
+shot = work/"docs.png"
+subprocess.run(chrome + ["--hide-scrollbars", f"--force-device-scale-factor={SCALE}", f"--window-size=900,{H}",
+                         f"--screenshot={shot}", dh.as_uri()], capture_output=True, check=True)
+im = Image.open(shot).convert("RGB")
+imgs = here.parent/"docs"/"images"
+for n, r in rects.items():
+    c = im.crop(tuple(round(v*SCALE) for v in r)); px = DOCS[n][2]
+    c.resize((px, round(c.height*px/c.width)), Image.LANCZOS).save(imgs/f"{n}.png", optimize=True)
+print("wrote", len(rects), "pictures in", imgs)

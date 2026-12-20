@@ -110,6 +110,7 @@ Open [`print/crystal_radio_A1_PLA.3mf`](print/crystal_radio_A1_PLA.3mf) in Bambu
 | **1. Small parts** | Knob, screws, terminals, earphone, coil former, insulators | 4 h 39 min | 85 g |
 | **2. Tub** | The case with its front panel | 5 h 21 min | 223 g |
 | **3. Back panel and capacitor** | Back panel, stator, rotor | 4 h 07 min | 112 g |
+| **4. Coil winder** (optional) | A hand-cranked jig for winding the coil; see [Winding the coil](#winding-the-coil) | 5 h 21 min | 160 g |
 
 **Print plate 1 first.** It contains every type of thread, so you can check the fit before committing to the case. It also looks good in a second colour.
 
@@ -126,7 +127,7 @@ The [STL files](print/stl) are already in print orientation. Use these settings:
 | Insulators | 5 walls |
 | Stator and rotor | Ironing on top surfaces, so that the foil lies flat |
 
-Quantities: 5 × `thumbscrew`, 5 × `post_bolt`, 5 × `post_nut`, 2 × `insulator` and one of everything else. The largest part, `tub`, needs a bed of at least 205 × 130 mm.
+Quantities: 5 × `thumbscrew`, 5 × `post_bolt`, 5 × `post_nut`, 2 × `insulator` and one of everything else. The optional coil winder (`winder_*`) needs one more `thumbscrew` and two more `post_nut`. The largest part, `tub`, needs a bed of at least 205 × 130 mm.
 
 </details>
 
@@ -137,7 +138,7 @@ Quantities: 5 × `thumbscrew`, 5 × `post_bolt`, 5 × `post_nut`, 2 × `insulato
 The [**illustrated PDF guide**](guide/crystal_radio_assembly_guide.pdf) covers every step with labelled pictures. In short:
 
 1. **Test the threads** with a terminal nut and bolt.
-2. **Wind the coil:** 52 turns with taps at 20, 30 and 40, then 12 turns with a tap at 6.
+2. **Wind the coil:** 52 turns with taps at 20, 30 and 40, then 12 turns with a tap at 6. The optional [winder](#winding-the-coil) makes this easier.
 3. **Cover the stator** with copper tape, then with Kapton.
 4. **Cover the rotor** with copper tape only, and solder a flexible wire to its back.
 5. **Fit the capacitor** into the case.
@@ -167,6 +168,41 @@ The [**illustrated PDF guide**](guide/crystal_radio_assembly_guide.pdf) covers e
 | Taps at 20, 30, 40 | On the 52-turn coil, counted from the flange | Diode (start with 30) |
 
 </details>
+
+### Winding the coil
+
+The optional winder on plate 4 holds the coil former on a hand crank and the wire spool on a post. You turn the crank with your right hand and guide the wire with your left. **One turn of the crank is one turn of wire.** The [PDF guide](guide/crystal_radio_assembly_guide.pdf) has a page for each step (W1 to W8).
+
+<p align="center"><img src="docs/images/winder.png" width="720" alt="Coil winder: a spool on a post on the left, the coil former on a cranked arbor on the right, the wire running through a guide between them"></p>
+
+You also need two wood screws or a clamp, a candle for the bearings and some Kapton tape.
+
+1. **Print and check the parts.** Plate 4 has the base, arbor, crank, handle and top cone, plus one thumbscrew and two terminal nuts. Push the arbor through each bearing on its own: it must turn freely. If it is tight, rub candle wax on it.
+2. **Fix the base** to the edge of a sturdy table with the bearings towards you, so that the crank hangs past the edge. Use two screws through the holes by the bearings, or a clamp across the strip between them. Sitting at the bearings, the spool post is on your left.
+3. **Fit the arbor and the crank.** Push the arbor through both bearings from the far side, hex end first. Slide the crank onto the hex with its pin towards you and fix it with the thumbscrew. Put the handle over the pin and screw a terminal nut onto the tip: the handle must spin freely.
+4. **Mount the coil former.** Slide it onto the arbor, open end first, so that the flange points away from the crank. Line its anchor holes up with the index mark in the rim of the disc, press it onto the short spigot and tighten a terminal nut against the hub by hand. A gap in the spigot keeps the wire inside the former from being pinched.
+5. **Load the spool.** Drop it onto the post, where the bottom cone centres it, and put the loose top cone over the post, point down. Its weight gives a little drag. If the spool runs on after you stop, put a coin or a nut on the cone.
+6. **Thread the wire.** Pull off 30 cm, drop it into the slot of the wire guide and take it under the former. Make the start of the coil (end A) in the holes nearest the flange, and hold it 18 mm above the flange with Kapton.
+7. **Wind.** Turn the crank anticlockwise, as seen from where you sit, so that the underside of the former moves away from the spool. Count aloud. Hold the wire lightly between finger and thumb and lay each turn against the last. For a tap at turns 20, 30 and 40, stop with the slot of the former on top, twist a 3 cm loop and push it into the slot. Then wind the 12 turns in the same way.
+8. **Take the coil off.** Tape the last turn, cut the wire with 20 cm to spare, undo the nut and slide the coil off.
+
+<table>
+  <tr>
+    <td align="center" width="38%"><img src="docs/images/winder_crank.png" alt="Exploded view: the arbor slides into the two bearings from the far side, the crank, thumbscrew, handle and nut from the near side"></td>
+    <td align="center" width="38%"><img src="docs/images/winder_former.png" alt="Exploded view: the coil former slides onto the arbor open end first and a terminal nut holds it"></td>
+    <td align="center" width="24%"><img src="docs/images/winder_spool.png" alt="The spool drops onto the post and the top cone goes on point down"></td>
+  </tr>
+  <tr>
+    <td><b>Step 3.</b> Arbor in from the far side, crank on the hex.</td>
+    <td><b>Step 4.</b> Former on, open end first, nut on the hub.</td>
+    <td><b>Step 5.</b> Spool between two cones.</td>
+  </tr>
+</table>
+
+> [!TIP]
+> Whenever you let go, tape the last turn down first, or the wire springs loose. If the wire breaks, scrape and twist the two ends together, solder them and wind on.
+
+The spool's size was not published, so the holder fits any spool with a bore from 13 mm to about 44 mm and a flange up to 104 mm across. For other spools, change `WD_POST` and `WD_SPOOL_R` in the coil winder section of `crystal_radio.scad`. Checks 11, 12 and 13 test the winder for collisions through a full turn.
 
 **Three things that are easy to get wrong**
 
@@ -201,7 +237,7 @@ openscad -D 'PART="knob"' -o knob.stl crystal_radio.scad
 # Rebuild all STLs and the Bambu Studio project (needs Bambu Studio and Python 3)
 print/build.sh
 
-# Rebuild the PDF guide from the model (needs Pillow and Google Chrome)
+# Rebuild the PDF guide and the pictures in docs/images (needs Pillow and Google Chrome)
 python3 guide/build_guide.py
 ```
 
@@ -225,7 +261,7 @@ Other dimensions depend on each other. `PIEZO_D`, for example, does not resize t
 
 ### Check your changes
 
-The model can test itself for collisions. Run it with check numbers 1 to 8:
+The model can test itself for collisions. Run it with check numbers 1 to 13:
 
 ```bash
 openscad -D 'PART="check"' -D SIMPLE_THREADS=true -D CHECK=3 -o check.stl crystal_radio.scad
@@ -234,6 +270,7 @@ openscad -D 'PART="check"' -D SIMPLE_THREADS=true -D CHECK=3 -o check.stl crysta
 | Check | What it tests | Good result |
 |---|---|---|
 | 2, 3, 4, 5 | Stator, rotor at five dial positions, coil, knob | "Top level object is empty" |
+| 11, 12, 13 | Coil winder: turning parts against the base, former on the arbor, crank above the table | "Top level object is empty" |
 | 1, 6 | Back panel on the case, bolts in the panel | Only touching faces, with practically no volume |
 | 7, 8 | Capacitor stops at each end of the dial | **Not** empty: the stops must block the rotor |
 
@@ -270,11 +307,11 @@ openscad -D 'PART="check"' -D SIMPLE_THREADS=true -D CHECK=3 -o check.stl crysta
 
 ```
 crystal_radio.scad        The whole model, with notes on parts and circuit
-docs/images/              Pictures for this page
-guide/                    Assembly guide (PDF) and the scripts that build it
+docs/images/              Pictures for this page, made by guide/build_guide.py
+guide/                    Assembly guide (PDF), with the coil winder, and the scripts that build it
 print/
-├── crystal_radio_A1_PLA.3mf   Bambu Studio project, three plates
-├── stl/                       All 15 parts, in print orientation
+├── crystal_radio_A1_PLA.3mf   Bambu Studio project, four plates (the fourth is the coil winder)
+├── stl/                       All 20 parts (15 for the radio, 5 for the coil winder), in print orientation
 ├── bambu/                     Print profile and helper scripts
 └── build.sh                   Rebuilds the STLs and the project
 ```

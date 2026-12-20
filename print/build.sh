@@ -4,6 +4,7 @@
 #            (print first: it tests the threads; nice in an accent colour)
 #   Plate 2  tub
 #   Plate 3  back panel, stator, rotor
+#   Plate 4  coil winding jig (optional; with its own nuts and screw)
 # Needs openscad, python3 and Bambu Studio (flatpak, started once).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -21,7 +22,8 @@ echo "== STL export"
 stl="$here/stl"; mkdir -p "$stl"
 pids=()
 for p in tub back_panel coil_former stator rotor washer knob knob_screw thumbscrew \
-         post_bolt post_nut ear_cup ear_ring ear_nozzle insulator; do
+         post_bolt post_nut ear_cup ear_ring ear_nozzle insulator \
+         winder_base winder_arbor winder_crank winder_handle winder_cone; do
     openscad -q -o "$stl/$p.stl" -D "PART=\"$p\"" "$scad" & pids+=($!)
 done
 for i in "${pids[@]}"; do wait "$i"; done
@@ -56,6 +58,9 @@ json.dump({"plates": [
           o("coil_former"), o("insulator", 2, wall_loops="5")),
     plate("2 Tub", o("tub")),
     plate("3 Back panel and capacitor", o("back_panel"), o("stator", **foil), o("rotor", **foil)),
+    plate("4 Coil winder (optional)", o("winder_base"), o("winder_arbor"), o("winder_crank"),
+          o("winder_handle", **fine), o("winder_cone"),
+          o("thumbscrew", **solid), o("post_nut", 2, **solid)),
 ]}, sys.stdout)
 PY
 (cd "$work" && "${bambu[@]}" \
