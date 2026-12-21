@@ -158,9 +158,12 @@ module thread(d, len, clr = 0) {
     ro = d/2 + clr;
     function prof(t) =          // t = 0..1 around; flats 10 %, flanks 40 %
         t < 0.4 ? t/0.4 : t < 0.5 ? 1 : t < 0.9 ? (0.9 - t)/0.4 : 0;
-    n = d > 20 ? 180 : 80;
+    n = d > 20 ? 120 : 80;
+    // Facets between slices cut inward by r*(1 - cos(half the twist per
+    // slice)): 0.8 mm on the earphone thread at 10 slices a turn, so use 40.
+    dz = d > 20 ? PITCH/40 : 0.2;
     if (SIMPLE_THREADS) cylinder(r = clr > 0 ? ro : ro - depth, h = len);
-    else linear_extrude(len, twist = -360*len/PITCH, slices = ceil(len/0.2),
+    else linear_extrude(len, twist = -360*len/PITCH, slices = ceil(len/dz),
                         convexity = 10)
         polygon([for (i = [0:n-1]) let (r = ro - depth + depth*prof(i/n))
                  [r*cos(360*i/n), r*sin(360*i/n)]]);
@@ -421,7 +424,13 @@ module ear_ring() difference() {                // 0.8 mm front chamber
 }
 module ear_nozzle() difference() {
     union() {
-        bolt_thread(EAR_T, 6);
+        intersection() {        // the bed end goes in first: chamfer it too
+            bolt_thread(EAR_T, 6);
+            union() {
+                cylinder(d1 = EAR_T - 2.4, d2 = EAR_T, h = 1.2);
+                translate([0, 0, 1.19]) cylinder(d = EAR_T + 1, h = 5);
+            }
+        }
         rotate_extrude() {
             polygon([[0, 5], [10, 5], [10, 6], [5.6, 12], [4.4, 18], [0, 18]]);
             translate([0, 18]) intersection() {

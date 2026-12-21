@@ -18,6 +18,11 @@ Notable changes to this project are listed here. The format follows [Keep a Chan
 ### Changed
 
 - Printed threads are looser: `THREAD_CLR` goes from 0.2 to 0.35 mm, because screws took too much force to turn.
+- The earphone nozzle has a lead-in chamfer on the end that enters the cup.
+
+### Fixed
+
+- The earphone nozzle did not fit the cup: coarse facets in the 32 mm thread cut up to 0.8 mm into the hole. Print both parts again.
 
 ### Known limitations
 
