@@ -23,7 +23,7 @@ stl="$here/stl"; mkdir -p "$stl"
 pids=()
 for p in tub back_panel coil_former stator rotor washer knob knob_screw thumbscrew \
          post_bolt post_nut ear_cup ear_ring ear_nozzle insulator \
-         winder_base winder_arbor winder_crank winder_handle winder_cone; do
+         winder_base winder_post winder_arbor winder_chuck winder_stud winder_crank winder_handle winder_cone; do
     openscad -q -o "$stl/$p.stl" -D "PART=\"$p\"" "$scad" & pids+=($!)
 done
 for i in "${pids[@]}"; do wait "$i"; done
@@ -58,7 +58,8 @@ json.dump({"plates": [
           o("coil_former"), o("insulator", 2, wall_loops="5")),
     plate("2 Tub", o("tub")),
     plate("3 Back panel and capacitor", o("back_panel"), o("stator", **foil), o("rotor", **foil)),
-    plate("4 Coil winder (optional)", o("winder_base"), o("winder_arbor"), o("winder_crank"),
+    plate("4 Coil winder (optional)", o("winder_base"), o("winder_post"), o("winder_arbor", **fine),
+          o("winder_chuck", **fine), o("winder_stud", **solid, brim_type="outer_only", brim_width="5"), o("winder_crank"),
           o("winder_handle", **fine), o("winder_cone"),
           o("thumbscrew", **solid), o("post_nut", 2, **solid)),
 ]}, sys.stdout)

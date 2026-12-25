@@ -204,11 +204,11 @@ WD_SP = [98.26, 114]; WD_CRANK = 40;
 GREY = "#7b6a5c"; TABLE = "#c9b79a"; SPOOL = "#3f6fa8";
 
 function fx(fz) = WD_FX + COIL_H - fz;          // former height to base x
-module wbase() color(GREY) winder_base();
-module warbor(a = 0) color(IVORY) at_arbor(a) winder_arbor();
+module wbase() color(GREY) { winder_base(); at_post() winder_post_upright(); }
+module warbor(a = 0) color(IVORY) at_arbor(a) winder_spindle();
 module wcrank(a = 0, e = 0) {
     color(GOLD) translate([-e, 0, 0]) at_crank(a) winder_crank();
-    color(IVORY) translate([-1.6*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 8.2]) part("winder_handle");
+    color(IVORY) translate([-1.6*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 8.2]) winder_handle();
     color(GOLD) translate([-2.2*e, 0, 0]) at_crank(a) translate([WD_CRANK, 0, 33]) part("post_nut");
     color(GOLD) translate([-2.2*e, 0, 0]) at_arbor(a) translate([0, 0, -7.7]) part("thumbscrew");
 }
@@ -243,6 +243,9 @@ module jig(a = 0, l2 = 0, l1 = 0) { wbase(); warbor(a); wcrank(a); wformer(a, l2
 
 if (SCENE == "p_wbase") wbase();
 if (SCENE == "p_warbor") color(IVORY) part("winder_arbor");
+if (SCENE == "p_wpost") color(GREY) part("winder_post");
+if (SCENE == "p_wchuck") color(IVORY) part("winder_chuck");
+if (SCENE == "p_wstud") color(GOLD) part("winder_stud");
 if (SCENE == "p_wcrank") color(GOLD) part("winder_crank");
 if (SCENE == "p_whandle") color(IVORY) part("winder_handle");
 if (SCENE == "p_wcone") color(IVORY) part("winder_cone");
@@ -250,7 +253,7 @@ if (SCENE == "w_all") { jig(0, 30); spool(); wcone(); wwire(fx(L2_Z + 30*WIRE));
 if (SCENE == "w_table") { table(); wbase();
     color("#999") for (p = [[25, 19], [25, -19]]) translate([p[0], p[1], 3]) {
         cylinder(d = 8, h = 1.5); cylinder(d = 3.5, h = 1.5 + 0.01); } }
-if (SCENE == "w_crank") { wbase(); color(IVORY) translate([70, 0, 0]) at_arbor() winder_arbor(); wcrank(0, 22);
+if (SCENE == "w_crank") { wbase(); color(IVORY) translate([70, 0, 0]) at_arbor() winder_spindle(); wcrank(0, 22);
     axis([-90, 0, WD_AX], [250, 0, WD_AX]); }
 if (SCENE == "w_former") { wbase(); warbor(175); wcrank(175); wformer(175, 0, 0, 70); wnut(175, 130);
     axis([WD_FX, 0, WD_AX], [WD_FX + 200, 0, WD_AX]); }

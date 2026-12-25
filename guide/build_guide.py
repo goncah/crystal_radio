@@ -82,9 +82,8 @@ P = [("tub","Case",1,2),("back","Back panel",1,3),("coil","Coil former",1,1),("s
      ("knob","Knob",1,1),("kscrew","Knob screw",1,1),("washer","Spring washer",1,1),("thumb","Thumbscrew",5,1),
      ("bolt","Terminal bolt",5,1),("nut","Terminal nut",5,1),("cup","Earphone cup",1,1),("ring","Spacer ring",1,1),
      ("nozzle","Earphone nozzle",1,1),("ins","Aerial insulator",2,1)]
-page('<h1>Printed parts</h1><p>The Bambu Studio project has three plates for the radio and an optional fourth for the coil winder. No part needs supports. Pictures are not to the same scale.</p><div class="parts">'
+page('<h1>Printed parts</h1><p>The Bambu Studio project has three plates for the radio and an optional fourth for the hand-cranked <b>coil winder</b>, which has its own pages after step 1. No part needs supports. Pictures are not to the same scale.</p><div class="parts">'
      + "".join(f'<div><img src="p_{f}.png"><b>{q}&times;</b> {n}<br><small>plate {pl}</small></div>' for f, n, q, pl in P) + '</div>'
-     + '<p>Plate 4 holds a hand-cranked <b>coil winder</b>, shown on the next pages.</p>'
      + tip("The engraved dial and lettering are shown in cream in this guide. To get the same look, rub acrylic paint or wax crayon into the engraving and wipe the surface clean."))
 
 # ------------------------------------------------------------------ 1
@@ -102,7 +101,7 @@ page(step(1, "Test the threads", row(txt(
 
 
 # ------------------------------------------------------------ coil winder
-WP = [("wbase","Base",1),("warbor","Arbor",1),("wcrank","Crank",1),("whandle","Handle",1),("wcone","Top cone",1),
+WP = [("wbase","Base",1),("wpost","Spool post",1),("warbor","Arbor shaft",1),("wchuck","Arbor chuck",1),("wstud","Stud",1),("wcrank","Crank",1),("whandle","Handle",1),("wcone","Top cone",1),
       ("thumb","Thumbscrew",1),("nut","Terminal nut",2)]
 page('<h1>Coil winder <small class="opt">optional</small></h1>'
      '<p>Winding 64 turns of thin wire by hand is slow, and it is easy to lose count. This jig holds the coil former on a crank and the wire spool on a post. '
@@ -114,8 +113,10 @@ page('<h1>Coil winder <small class="opt">optional</small></h1>'
    + step("W1", "Print the winder parts",
      '<div class="parts p7">' + "".join(f'<div><img src="p_{f}.png"><b>{q}&times;</b> {n}</div>' for f, n, q in WP) + '</div>'
      + ol("Print plate 4. The nut and screw are the same as the radio's, so spare ones from plate 1 work too.",
-          "Push the arbor through each bearing of the base by itself. It must turn freely. If it is tight, rub a candle over the journal and twist it in a few times.",
-          "Run a terminal nut down the threaded tip of the arbor and down the crank pin.")))
+          "Push the spool post into the socket in the cone of the base, its flat side to the flat of the socket. Push the arbor shaft through each bearing of the base by itself. It must turn freely. If it is tight, rub a candle over the journal and twist it in a few times.",
+          "Run a terminal nut down the threaded tip of the chuck and down the crank pin.",
+          "Join the arbor: screw the stud into the wide end of the shaft, then the chuck onto the stud until the faces meet, firmly by hand. "
+          "<b>The stud has a left-hand thread: turn it anticlockwise to screw it in.</b> Winding tightens it.")))
 
 page(step("W2", "Fix the base to the table",
      row(txt(ol("Put the base on the edge of a sturdy table, <b>bearings towards you</b>, so that the crank will hang past the edge.",
@@ -373,7 +374,7 @@ a{color:#8a5a12}.shop{font-size:8.9pt}.shop td:nth-child(1),.shop td:nth-child(3
 code{font:9pt 'Liberation Mono',monospace;background:#f1ece6;padding:0 1mm;border-radius:1mm}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:5mm}.parts div{background:#f8f8f8;border-radius:2mm;padding:1mm 3mm 2mm;text-align:center;font-size:9.6pt;line-height:1.3}
 .parts img{width:100%;height:28mm;object-fit:cover;display:block}.parts small{color:#8a7a70}
-.parts.p7{grid-template-columns:repeat(7,1fr);gap:2mm}.p7 div{padding:1mm 1mm 1.5mm;font-size:8.4pt}.p7 img{height:17mm}
+.parts.p7{grid-template-columns:repeat(10,1fr);gap:2mm}.p7 div{padding:1mm 1mm 1.5mm;font-size:8.4pt}.p7 img{height:17mm}
 h1 .opt{font-size:11pt;color:#a8741a;font-weight:600;vertical-align:middle;margin-left:2mm}.toc small{color:#8a7a70}
 .cir{width:100%;display:block;margin:2mm 0 4mm}.cir .l{fill:none;stroke:#2b2320;stroke-width:2.2}.cir .f{fill:#2b2320}.cir .d{fill:#2b2320}.cir .o{fill:#fff;stroke:#2b2320;stroke-width:2.2}
 .cir .t{font:600 12.5px 'Open Sans',sans-serif;fill:#2b2320}
